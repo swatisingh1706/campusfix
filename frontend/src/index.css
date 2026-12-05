@@ -1,0 +1,159 @@
+:root {
+  --navy: #111827;
+  --navy-soft: #1f2940;
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --border: #e4e7f0;
+  --text: #172033;
+  --muted: #646e84;
+  --primary: #5b4cf0;
+  --primary-dark: #4638d1;
+  --blue: #2563eb;
+  --amber: #a85b00;
+  --amber-bg: #fff3dc;
+  --blue-bg: #e4edff;
+  --green: #137a4b;
+  --green-bg: #dff5e9;
+  --red: #c02b3c;
+  --red-bg: #fdeaec;
+  --red-solid: #c02b3c;
+  --hover: #f8f9fd;
+  --topbar: rgba(255, 255, 255, 0.92);
+  --field-bg: #ffffff;
+  --field-border: #d5d9e6;
+  --chip-bg: #eef0f7;
+  --chip-text: #47516a;
+  --primary-text: #4f40e0;
+  --progress-text: #1d4ed8;
+  --danger-border: #f0c3c9;
+  --tint: #f0eeff;
+  --tint-border: #a9a0f7;
+  --pending: #e8970c;
+  --progress: #3b82f6;
+  --resolved: #1fa968;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(17, 24, 39, 0.05), 0 8px 24px rgba(17, 24, 39, 0.05);
+
+  font-family: Inter, 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: light;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme='dark'] {
+  --navy: #0a0e18;
+  --navy-soft: #171e30;
+  --bg: #0f1422;
+  --surface: #171d2e;
+  --border: #29324a;
+  --text: #e7eaf3;
+  --muted: #9aa4bd;
+  --amber: #fbbf4d;
+  --amber-bg: #3a2c11;
+  --blue-bg: #172a4d;
+  --green: #55d69a;
+  --green-bg: #10352a;
+  --red: #ff8a96;
+  --red-bg: #3d1a23;
+  --hover: #1e263a;
+  --topbar: rgba(19, 25, 40, 0.92);
+  --field-bg: #111728;
+  --field-border: #343e59;
+  --chip-bg: #252e45;
+  --chip-text: #c3cbe0;
+  --primary-text: #a99fff;
+  --progress-text: #8ab4ff;
+  --danger-border: #6b2c39;
+  --tint: #221f45;
+  --tint-border: #5d52b8;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.22);
+  color-scheme: dark;
+}
+
+/* Applied briefly while switching themes. */
+:root.theme-transition *,
+:root.theme-transition *::before,
+:root.theme-transition *::after {
+  transition:
+    background-color 0.3s,
+    border-color 0.3s,
+    color 0.3s !important;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+/* Neutralises the centred layout from the default Vite template. */
+#root {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  text-align: left;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(91, 76, 240, 0.45);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
