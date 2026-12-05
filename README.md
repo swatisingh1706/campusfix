@@ -226,17 +226,6 @@ Open the local URL provided by Vite, usually:
 - Environment variables are used for sensitive configuration.
 - Backend middleware validates access to protected endpoints.
 
-## 📸 Screenshots
-
-Screenshots of the application will be added here.
-
-| Login Page | Student Dashboard |
-|---|---|
-| Add screenshot here | Add screenshot here |
-
-| Report an Issue | Admin Dashboard |
-|---|---|
-| Add screenshot here | Add screenshot here |
 
 ## 🚀 Future Enhancements
 
