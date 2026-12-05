@@ -1219,6 +1219,38 @@ textarea {
   }
 }
 
+/* ---------- Reference ID and export ---------- */
+.ref-id {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--tint);
+  color: var(--primary-text);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ref-missing {
+  background: var(--chip-bg);
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.issue-table .ref-id {
+  display: table;
+  margin-bottom: 4px;
+}
+
+.panel-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
   .analytics {

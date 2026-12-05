@@ -3,15 +3,11 @@ import './App.css'
 import Analytics, { StatusOverview } from './components/Analytics.jsx'
 import ThemeToggle from './components/ThemeToggle.jsx'
 import Toasts from './components/Toasts.jsx'
+import { exportIssuesCsv } from './utils/exportCsv.js'
 
-/* ------------------------------------------------------------------ */
-/* Configuration                                                       */
-/* ------------------------------------------------------------------ */
 
 const API_BASE = 'http://localhost:5000'
 
-// Values sent to PATCH /api/issues/:id/status.
-// Change the right-hand side if your Mongoose enum is spelled differently.
 const STATUS_VALUES = {
   pending: 'Pending',
   progress: 'In Progress',
@@ -26,16 +22,10 @@ const STATUS_LABELS = {
 
 const CATEGORIES = ['Infrastructure', 'Electrical', 'Cleanliness', 'Network', 'Other']
 
-// Demo account shown on the login page. Replace the password with your demo password.
-// Anything here is public to everyone who can open the app, so use a demo-only password.
 const DEMO_ADMIN = {
   email: 'admin@campusfix.com',
   password: 'admin123campusfix',
 }
-
-/* ------------------------------------------------------------------ */
-/* Helpers                                                             */
-/* ------------------------------------------------------------------ */
 
 function decodeToken(token) {
   try {
@@ -172,6 +162,7 @@ function normalizeIssue(issue) {
   const ownerIsObject = owner !== null && typeof owner === 'object'
   return {
     id: issue._id || issue.id,
+    referenceId: issue.referenceId || '',
     title: issue.title || 'Untitled issue',
     description: issue.description || '',
     category: issue.category || 'Other',
@@ -234,6 +225,12 @@ function StatusBadge({ status }) {
   return <span className={`badge badge-${status}`}>{STATUS_LABELS[status]}</span>
 }
 
+function ReferenceId({ value }) {
+  return (
+    <span className={`ref-id ${value ? '' : 'ref-missing'}`}>{value || 'No reference ID'}</span>
+  )
+}
+
 function Loader() {
   return (
     <div className="skeleton-list" role="status" aria-label="Loading issues">
@@ -293,6 +290,7 @@ function IssueCard({ issue }) {
         <span className="category">{issue.category}</span>
         <StatusBadge status={issue.status} />
       </div>
+      <ReferenceId value={issue.referenceId} />
       <h3>{issue.title}</h3>
       <p className="description">{issue.description}</p>
       <footer>Submitted {formatDate(issue.createdAt)}</footer>
@@ -332,6 +330,7 @@ function useFilteredIssues(issues) {
   const needle = query.trim().toLowerCase()
   const visible = issues.filter((issue) => {
     const haystack = [
+      issue.referenceId,
       issue.title,
       issue.description,
       issue.category,
@@ -564,7 +563,8 @@ function StudentDashboard({ user, issues, loading, ready, goTo }) {
                   <strong>{issue.title}</strong>
                   <p className="clamp">{issue.description}</p>
                   <small>
-                    {issue.category} · {formatDate(issue.createdAt)}
+                    <ReferenceId value={issue.referenceId} /> {issue.category} ·{' '}
+                    {formatDate(issue.createdAt)}
                   </small>
                 </div>
                 <StatusBadge status={issue.status} />
@@ -604,10 +604,12 @@ function ReportIssue({ request, onCreated, goTo, notify }) {
     }
     setBusy(true)
     try {
-      await request('/api/issues', { method: 'POST', body })
+      const data = await request('/api/issues', { method: 'POST', body })
+      const referenceId = (data?.issue || data?.data?.issue || data?.data || data)?.referenceId
+      const suffix = referenceId ? ` Reference ID: ${referenceId}` : ''
       setForm(empty)
-      setSuccess('Your issue has been submitted.')
-      notify('success', 'Issue reported successfully.')
+      setSuccess(`Your issue has been submitted.${suffix}`)
+      notify('success', `Issue reported successfully.${suffix}`)
       onCreated()
     } catch (err) {
       setError(err.message)
@@ -762,6 +764,20 @@ function AdminDashboard({ issues, setIssues, loading, ready, request, notify }) 
   const setBusy = (id, busy) =>
     setBusyIds((ids) => (busy ? [...ids, id] : ids.filter((item) => item !== id)))
 
+  // Exports every loaded issue, regardless of the search box and status filter.
+  const exportCsv = () => {
+    if (issues.length === 0) {
+      notify('error', 'There are no issues to export yet.')
+      return
+    }
+    try {
+      exportIssuesCsv(issues, STATUS_LABELS)
+      notify('success', `Exported ${issues.length} issue${issues.length === 1 ? '' : 's'} to CSV.`)
+    } catch (err) {
+      notify('error', `Export failed: ${err.message}`)
+    }
+  }
+
   const changeStatus = async (issue, status) => {
     setBusy(issue.id, true)
     try {
@@ -801,7 +817,17 @@ function AdminDashboard({ issues, setIssues, loading, ready, request, notify }) 
       <section className="panel">
         <div className="panel-header">
           <h2>All reported issues</h2>
-          <Filters {...filters} />
+          <div className="panel-tools">
+            <Filters {...filters} />
+            <button
+              type="button"
+              className="button button-primary"
+              onClick={exportCsv}
+              disabled={loading || !ready}
+            >
+              ↓ Export CSV
+            </button>
+          </div>
         </div>
         {loading && !ready ? (
           <Loader />
@@ -832,6 +858,7 @@ function AdminDashboard({ issues, setIssues, loading, ready, request, notify }) 
                 return (
                   <tr key={issue.id}>
                     <td data-label="Issue">
+                      <ReferenceId value={issue.referenceId} />
                       <strong>{issue.title}</strong>
                       <p className="description">{issue.description}</p>
                     </td>

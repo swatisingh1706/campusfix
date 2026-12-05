@@ -1,4 +1,6 @@
+
 const mongoose = require("mongoose");
+const referenceIdPlugin = require("../utils/referenceId.cjs");
 
 const issueSchema = new mongoose.Schema({
   title: {
@@ -26,5 +28,8 @@ const issueSchema = new mongoose.Schema({
     required: true
   }
 }, { timestamps: true });
+
+// Generate a unique reference ID for every new issue
+issueSchema.plugin(referenceIdPlugin);
 
 module.exports = mongoose.model("Issue", issueSchema);
